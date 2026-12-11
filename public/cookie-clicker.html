@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍪 Cookie Clicker Bakery</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      text-align: center;
+      padding: 40px 20px 20px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 50%, #ff6b6b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin: 10px 0 0 0;
+      font-size: 1.1rem;
+      color: #666;
+      font-weight: 400;
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .gameArea {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .scoreBoard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .scoreItem {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border: 2px solid #ffa500;
+    }
+
+    .scoreLabel {
+      display: block;
+      font-size: 0.9rem;
+      color: #666;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .scoreValue {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #ff6b6b;
+    }
+
+    .cookieContainer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      width: 100%;
+    }
+
+    .cookieButton {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 4px solid #ff6b6b;
+      background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%);
+      font-size: 100px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    .cookieButton:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .cookieButton:active {
+      transform: scale(0.98);
+    }
+
+    .cookieButton:focus-visible {
+      outline: 3px solid #ff6b6b;
+      outline-offset: 4px;
+    }
+
+    .cookieButton.clicked {
+      animation: cookieClick 0.3s ease-out;
+    }
+
+    @keyframes cookieClick {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    .floatingTexts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .floatingText {
+      position: fixed;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #ff6b6b;
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .floatingText.purchaseText {
+      font-size: 1.8rem;
+      color: #4caf50;
+      animation: floatUpPurchase 1.5s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -80px) scale(0.8); opacity: 0; }
+    }
+
+    @keyframes floatUpPurchase {
+      0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -100px) scale(0.9); opacity: 0; }
+    }
+
+    .shop {
+      width: 350px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+
+    .shopTitle {
+      margin: 0 0 10px 0;
+      font-size: 1.8rem;
+      color: #333;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .upgradesList {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .upgradeCard {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f9f9f9;
+      border: 2px solid #ffa500;
+      transition: all 0.2s ease;
+      align-items: center;
+    }
+
+    .upgradeCard.affordable {
+      border-color: #4caf50;
+      background: #f1f8f4;
+    }
+
+    .upgradeCard.unaffordable {
+      opacity: 0.6;
+      border-color: #ccc;
+    }
+
+    .upgradeCard:hover:not(.unaffordable) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .upgradeIcon {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .upgradeInfo {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upgradeName {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .upgradeDesc {
+      margin: 2px 0;
+      font-size: 0.75rem;
+      color: #666;
+      font-weight: 400;
+    }
+
+    .upgradeCount {
+      margin: 2px 0 0 0;
+      font-size: 0.7rem;
+      color: #999;
+      font-weight: 600;
+    }
+
+    .buyButton {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+      color: white;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .buyButton:hover:not(:disabled) {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+    }
+
+    .buyButton:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .buyButton:focus-visible {
+      outline: 2px solid #ff6b6b;
+      outline-offset: 2px;
+    }
+
+    .buyButton:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .cost {
+      font-size: 0.75rem;
+    }
+
+    .cookieIcon {
+      font-size: 0.9rem;
+    }
+
+    .resetButton {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #ff6b6b;
+      background: white;
+      color: #ff6b6b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .resetButton:hover {
+      background: #ff6b6b;
+      color: white;
+      transform: scale(1.02);
+    }
+
+    .resetButton:active {
+      transform: scale(0.98);
+    }
+
+    .resetButton:focus-visible {
+      outline: 2px solid #ff6b6b;
+      outline-offset: 2px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.9rem;
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 1024px) {
+      .main {
+        flex-direction: column;
+        padding: 15px;
+      }
+
+      .shop {
+        width: 100%;
+        max-height: 400px;
+      }
+
+      .cookieButton {
+        width: 150px;
+        height: 150px;
+        font-size: 70px;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 20px 15px 15px;
+      }
+
+      .header h1 {
+        font-size: 1.8rem;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+      }
+
+      .main {
+        flex-direction: column;
+        gap: 15px;
+        padding: 10px;
+      }
+
+      .gameArea {
+        gap: 20px;
+      }
+
+      .scoreBoard {
+        grid-template-columns: 1fr;
+        max-width: 100%;
+      }
+
+      .cookieButton {
+        width: 120px;
+        height: 120px;
+        font-size: 50px;
+      }
+
+      .shop {
+        width: 100%;
+        max-height: 300px;
+        padding: 15px;
+      }
+
+      .shopTitle {
+        font-size: 1.4rem;
+      }
+
+      .upgradeCard {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .upgradeIcon {
+        font-size: 1.5rem;
+      }
+
+      .upgradeName {
+        font-size: 0.85rem;
+      }
+
+      .upgradeDesc {
+        font-size: 0.7rem;
+      }
+
+      .buyButton {
+        padding: 5px 8px;
+        font-size: 0.7rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        font-size: 0.85rem;
+      }
+
+      .scoreBoard {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .scoreItem {
+        padding: 15px;
+      }
+
+      .scoreLabel {
+        font-size: 0.8rem;
+      }
+
+      .scoreValue {
+        font-size: 1.4rem;
+      }
+
+      .cookieButton {
+        width: 100px;
+        height: 100px;
+        font-size: 40px;
+      }
+
+      .shop {
+        max-height: 250px;
+        padding: 12px;
+      }
+
+      .upgradeCard {
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .upgradeIcon {
+        font-size: 1.2rem;
+      }
+
+      .upgradeName {
+        font-size: 0.8rem;
+      }
+
+      .upgradeDesc {
+        font-size: 0.65rem;
+      }
+
+      .upgradeCount {
+        font-size: 0.6rem;
+      }
+
+      .buyButton {
+        padding: 4px 6px;
+        font-size: 0.65rem;
+      }
+
+      .footer {
+        font-size: 0.8rem;
+        padding: 15px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cookieButton,
+      .cookieButton:hover,
+      .buyButton,
+      .upgradeCard {
+        animation: none;
+        transition: none;
+      }
+
+      .floatingText,
+      .floatingText.purchaseText {
+        animation: none;
+        opacity: 0;
+      }
+    }
+
+    .shop::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .shop::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    .shop::-webkit-scrollbar-thumb {
+      background: #ffa500;
+      border-radius: 10px;
+    }
+
+    .shop::-webkit-scrollbar-thumb:hover {
+      background: #ff8c00;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>🍪 Cookie Clicker Bakery 🍪</h1>
+      <p class="subtitle">Click to earn cookies, buy upgrades to earn more!</p>
+    </header>
+
+    <main class="main">
+      <!-- Left Panel - Game Area -->
+      <section class="gameArea">
+        <div class="scoreBoard">
+          <div class="scoreItem">
+            <span class="scoreLabel">Total Cookies</span>
+            <span class="scoreValue" id="totalCookies" role="status" aria-live="polite">0</span>
+          </div>
+          <div class="scoreItem">
+            <span class="scoreLabel">Per Click</span>
+            <span class="scoreValue" id="perClick">1</span>
+          </div>
+          <div class="scoreItem">
+            <span class="scoreLabel">Per Second</span>
+            <span class="scoreValue" id="perSecond">0.0</span>
+          </div>
+        </div>
+
+        <div class="cookieContainer">
+          <button class="cookieButton" id="cookieButton" aria-label="Click to earn cookies" title="Click to earn cookies">🍪</button>
+        </div>
+
+        <div class="floatingTexts" id="floatingTexts"></div>
+      </section>
+
+      <!-- Right Panel - Shop -->
+      <section class="shop">
+        <h2 class="shopTitle">🏪 Upgrade Shop</h2>
+        <div class="upgradesList" id="upgradesList"></div>
+        <button class="resetButton" id="resetButton" aria-label="Reset game">Reset Game</button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Made with ❤️ by Santa's Workshop</p>
+    </footer>
+  </div>
+
+  <script>
+    const UPGRADES = [
+      {
+        id: 'grandma',
+        name: 'Grandma',
+        description: '+0.1 cookies per second',
+        baseCost: 15,
+        perSecondIncome: 0.1,
+        icon: '👵',
+      },
+      {
+        id: 'farm',
+        name: 'Cookie Farm',
+        description: '+0.5 cookies per second',
+        baseCost: 100,
+        perSecondIncome: 0.5,
+        icon: '🌾',
+      },
+      {
+        id: 'factory',
+        name: 'Cookie Factory',
+        description: '+2 cookies per second',
+        baseCost: 500,
+        perSecondIncome: 2,
+        icon: '🏭',
+      },
+      {
+        id: 'oven',
+        name: 'Magic Oven',
+        description: '+5 cookies per second',
+        baseCost: 2000,
+        perSecondIncome: 5,
+        icon: '🔥',
+      },
+      {
+        id: 'bakery',
+        name: 'Bakery',
+        description: '+10 cookies per second',
+        baseCost: 8000,
+        perSecondIncome: 10,
+        icon: '🏪',
+      },
+      {
+        id: 'spaceship',
+        name: 'Cookie Spaceship',
+        description: '+25 cookies per second',
+        baseCost: 30000,
+        perSecondIncome: 25,
+        icon: '🚀',
+      },
+    ];
+
+    let gameState = {
+      cookies: 0,
+      perClickRate: 1,
+      perSecondRate: 0,
+      upgrades: {},
+    };
+
+    let floatingIdCounter = 0;
+
+    // Load game state from localStorage
+    function loadGame() {
+      const saved = localStorage.getItem('cookieClickerGame');
+      if (saved) {
+        try {
+          gameState = JSON.parse(saved);
+        } catch (e) {
+          console.error('Failed to load game:', e);
+        }
+      }
+      updateUI();
+    }
+
+    // Save game state to localStorage
+    function saveGame() {
+      localStorage.setItem('cookieClickerGame', JSON.stringify(gameState));
+    }
+
+    // Update all UI elements
+    function updateUI() {
+      document.getElementById('totalCookies').textContent = Math.floor(gameState.cookies).toLocaleString();
+      document.getElementById('perClick').textContent = gameState.perClickRate;
+      document.getElementById('perSecond').textContent = gameState.perSecondRate.toFixed(1);
+      renderUpgrades();
+    }
+
+    // Render upgrade cards
+    function renderUpgrades() {
+      const container = document.getElementById('upgradesList');
+      container.innerHTML = '';
+
+      UPGRADES.forEach((upgrade) => {
+        const count = gameState.upgrades[upgrade.id] || 0;
+        const cost = Math.floor(upgrade.baseCost * Math.pow(1.15, count));
+        const canAfford = gameState.cookies >= cost;
+
+        const card = document.createElement('div');
+        card.className = `upgradeCard ${canAfford ? 'affordable' : 'unaffordable'}`;
+
+        card.innerHTML = `
+          <div class="upgradeIcon">${upgrade.icon}</div>
+          <div class="upgradeInfo">
+            <h3 class="upgradeName">${upgrade.name}</h3>
+            <p class="upgradeDesc">${upgrade.description}</p>
+            <p class="upgradeCount">Owned: ${count}</p>
+          </div>
+          <button class="buyButton" ${!canAfford ? 'disabled' : ''} aria-label="Buy ${upgrade.name} for ${cost} cookies">
+            <span class="cost">${cost}</span>
+            <span class="cookieIcon">🍪</span>
+          </button>
+        `;
+
+        const button = card.querySelector('.buyButton');
+        button.addEventListener('click', () => purchaseUpgrade(upgrade.id));
+
+        container.appendChild(card);
+      });
+    }
+
+    // Handle cookie click
+    function handleCookieClick(e) {
+      gameState.cookies += gameState.perClickRate;
+      saveGame();
+      updateUI();
+
+      // Add floating text
+      const id = floatingIdCounter++;
+      const rect = document.getElementById('cookieButton').getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      const floatingText = document.createElement('div');
+      floatingText.className = 'floatingText';
+      floatingText.textContent = `+${gameState.perClickRate}`;
+      floatingText.style.left = x + 'px';
+      floatingText.style.top = y + 'px';
+
+      document.getElementById('floatingTexts').appendChild(floatingText);
+
+      setTimeout(() => floatingText.remove(), 1000);
+
+      // Add click animation
+      const button = document.getElementById('cookieButton');
+      button.classList.remove('clicked');
+      void button.offsetWidth; // Trigger reflow
+      button.classList.add('clicked');
+    }
+
+    // Purchase upgrade
+    function purchaseUpgrade(upgradeId) {
+      const upgrade = UPGRADES.find((u) => u.id === upgradeId);
+      if (!upgrade) return;
+
+      const count = gameState.upgrades[upgradeId] || 0;
+      const cost = Math.floor(upgrade.baseCost * Math.pow(1.15, count));
+
+      if (gameState.cookies >= cost) {
+        gameState.cookies -= cost;
+        gameState.upgrades[upgradeId] = count + 1;
+        gameState.perSecondRate += upgrade.perSecondIncome;
+        saveGame();
+        updateUI();
+
+        // Add purchase feedback
+        const id = floatingIdCounter++;
+        const floatingText = document.createElement('div');
+        floatingText.className = 'floatingText purchaseText';
+        floatingText.textContent = `${upgrade.name} purchased!`;
+        floatingText.style.left = window.innerWidth / 2 + 'px';
+        floatingText.style.top = window.innerHeight / 2 + 'px';
+
+        document.getElementById('floatingTexts').appendChild(floatingText);
+
+        setTimeout(() => floatingText.remove(), 1500);
+      }
+    }
+
+    // Reset game
+    function resetGame() {
+      if (confirm('Are you sure you want to reset your game? This cannot be undone.')) {
+        gameState = {
+          cookies: 0,
+          perClickRate: 1,
+          perSecondRate: 0,
+          upgrades: {},
+        };
+        localStorage.removeItem('cookieClickerGame');
+        updateUI();
+      }
+    }
+
+    // Per-second income loop
+    function gameLoop() {
+      if (gameState.perSecondRate > 0) {
+        gameState.cookies += gameState.perSecondRate;
+        saveGame();
+        updateUI();
+      }
+    }
+
+    // Initialize
+    document.getElementById('cookieButton').addEventListener('click', handleCookieClick);
+    document.getElementById('resetButton').addEventListener('click', resetGame);
+
+    loadGame();
+    setInterval(gameLoop, 1000);
+  </script>
+</body>
+</html>
